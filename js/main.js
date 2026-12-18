@@ -16,96 +16,117 @@ console.table([
     {bicicleta: "electrica", hora: electricaHora, medioDia: electricaMedioDia, diaCompleto: electricaDiaCompleto}
 ]);
 
-let opcion;
+function obtenerTarifa(tipo, plan) {
+    switch (tipo + " " + plan) {
+        case "urbana hora":
+            return urbanaHora;
+        case "urbana medio dia":
+            return urbanaMedioDia;
+        case "urbana dia completo":
+            return urbanaDiaCompleto;
+        case "montaña hora":
+            return monHora;
+        case "montaña medio dia":
+            return monMedioDia;
+        case "montaña dia completo":
+            return monDiaCompleto;
+        case "electrica hora":
+            return electricaHora;
+        case "electrica medio dia":
+            return electricaMedioDia;
+        case "electrica dia completo":
+            return electricaDiaCompleto;
+        default:
+            return 0;
+    }
+}
 
-do {
-    opcion = (prompt("Escribe cotizar o salir") || "salir").toLowerCase();
+function aplicarPromocion(subtotal, tipo, dia, cantidad) {
+    if (tipo === "urbana" && dia === "martes") {
+        return subtotal - Math.ceil(cantidad / 2) * (subtotal / cantidad);
+    } else if (tipo === "electrica" &&
+        (dia === "lunes" || dia === "martes" ||
+         dia === "miercoles" || dia === "jueves")) {
+        return subtotal * 0.20;
+    }
+    return 0;
+}
+function cotizar(tipo, plan, cantidad = 1, dia = "lunes") {
+    const tarifa = obtenerTarifa(tipo, plan);
+    const subtotal = tarifa * cantidad;
+    const descuento = aplicarPromocion(subtotal, tipo, dia, cantidad);
+    return subtotal - descuento;
+}
 
-    if (opcion === "cotizar") {
-
-        const tipo = (prompt("Bicicleta: urbana, montaña o electrica") || "").toLowerCase();
-        const plan = (prompt("Plan: hora, medio dia o dia completo") || "").toLowerCase();
-        const cantidad = Number(prompt("Cantidad de bicicletas"));
-        const dia = (prompt("Dia de la semana") || "").toLowerCase();
-
-        if (Number.isNaN(cantidad) || cantidad < 1) {
-            console.warn("Cantidad invalida");
-            continue;
+function formatearPesos(valor) {
+    const texto = String(valor);
+    let resultado = "";
+    let contador = 0;
+    for (let i = texto.length - 1; i >= 0; i--) {
+        if (contador === 3) {
+            resultado = "." + resultado;
+            contador = 0;
         }
+        resultado = texto[i] + resultado;
+        contador++;
+    }
+    return `$${resultado}`;
+}
 
-        if (dia !== "lunes" && dia !== "martes" &&
-            dia !== "miercoles" && dia !== "jueves" &&
-            dia !== "viernes" && dia !== "sabado" &&
-            dia !== "domingo") {
-            console.warn("Dia invalido");
-            continue;
-        }
+console.assert(cotizar("urbana", "hora", 3, "martes") === 20000);
+console.assert(cotizar("electrica", "dia completo", 1, "miercoles") === 88000);
+console.assert(cotizar("electrica", "medio dia", 2, "viernes") === 140000);
+console.assert(cotizar("montaña", "hora", 2, "martes") === 30000);
+console.assert(cotizar("urbana", "medio dia") === 30000);
+console.assert(cotizar("electrica", "hora") === 20000);
 
-        let tarifa;
-
-        switch (tipo + " " + plan) {
-            case "urbana hora":
-                tarifa = urbanaHora;
-                break;
-            case "urbana medio dia":
-                tarifa = urbanaMedioDia;
-                break;
-            case "urbana dia completo":
-                tarifa = urbanaDiaCompleto;
-                break;
-            case "montaña hora":
-                tarifa = monHora;
-                break;
-            case "montaña medio dia":
-                tarifa = monMedioDia;
-                break;
-            case "montaña dia completo":
-                tarifa = monDiaCompleto;
-                break;
-            case "electrica hora":
-                tarifa = electricaHora;
-                break;
-            case "electrica medio dia":
-                tarifa = electricaMedioDia;
-                break;
-            case "electrica dia completo":
-                tarifa = electricaDiaCompleto;
-                break;
-            default:
+function menu() {
+    let opcion;
+    do {
+        opcion = (prompt("Escribe cotizar o salir") || "salir").toLowerCase();
+        if (opcion === "cotizar") {
+            const tipo = (prompt("Bicicleta: urbana, montaña o electrica") || "").toLowerCase();
+            const plan = (prompt("Plan: hora, medio dia o dia completo") || "").toLowerCase();
+            const cantidad = Number(prompt("Cantidad de bicicletas"));
+            const dia = (prompt("Dia de la semana") || "").toLowerCase();
+            if (Number.isNaN(cantidad) || cantidad < 1) {
+                console.warn("Cantidad invalida");
+                continue;
+            }
+            if (dia !== "lunes" && dia !== "martes" &&
+                dia !== "miercoles" && dia !== "jueves" &&
+                dia !== "viernes" && dia !== "sabado" &&
+                dia !== "domingo") {
+                console.warn("Dia invalido");
+                continue;
+            }
+            const tarifa = obtenerTarifa(tipo, plan);
+            if (tarifa === 0) {
                 console.warn("Tipo o plan invalido");
                 continue;
+            }
+
+            const subtotal = tarifa * cantidad;
+            const total = cotizar(tipo, plan, cantidad, dia);
+            const descuento = subtotal - total;
+            const promocion = descuento > 0 ? "Si" : "No";
+
+            const cotizacion = `
+            Tipo de bicicleta: ${tipo}
+            Plan: ${plan}
+            Cantidad: ${cantidad}
+            Dia: ${dia}
+            Subtotal: ${formatearPesos(subtotal)}
+            Descuento: ${formatearPesos(descuento)}
+            Total: ${formatearPesos(total)}
+            Promocion aplicada: ${promocion}
+            `;
+
+            console.log(cotizacion);
+            alert(cotizacion);
+        } else if (opcion !== "salir") {
+            console.warn("Opcion invalida");
         }
-
-        const subtotal = tarifa * cantidad;
-        let descuento = 0;
-
-        if (tipo === "urbana" && dia === "martes") {
-            descuento = subtotal - Math.ceil(cantidad / 2) * tarifa;
-        } else if (tipo === "electrica" &&
-            (dia === "lunes" || dia === "martes" ||
-             dia === "miercoles" || dia === "jueves")) {
-            descuento = subtotal * 0.20;
-        }
-
-        const total = subtotal - descuento;
-        const promocion = descuento > 0 ? "Si" : "No";
-
-        const cotizacion = `
-        Tipo de bicicleta: ${tipo}
-        Plan: ${plan}
-        Cantidad: ${cantidad}
-        Dia: ${dia}
-        Subtotal: $${subtotal.toLocaleString("es-CO")}
-        Descuento: $${descuento.toLocaleString("es-CO")}
-        Total: $${total.toLocaleString("es-CO")}
-        Promocion aplicada: ${promocion}
-        `;
-
-        console.log(cotizacion);
-        alert(cotizacion);
-
-    } else if (opcion !== "salir") {
-        console.warn("Opcion invalida");
-    }
-
-} while (opcion !== "salir");
+    } while (opcion !== "salir");
+}
+menu();

@@ -1,22 +1,31 @@
-# Rueda Libre - Cotizador con condicionales
+# Rueda Libre JS v0.3 - Cotizador en funciones
 
 ## ¿Que se agrego hoy?
 
-Se implemento un cotizador interactivo con `prompt`, `switch` y condicionales para seleccionar tarifas y aplicar promociones:
-
-- 2x1 en bicicletas urbanas los martes.
-- 20 % de descuento en bicicletas electricas de lunes a jueves.
-- Validacion de entradas con `console.warn`.
-- Menu repetitivo con `do...while` hasta escribir "salir".
-- Resultados de la cotizacion en consola y `alert`.
+- Funcion obtenerTarifa.
+- Funcion aplicarPromocion.
+- Funcion cotizar.
+- Funcion formatearPesos.
+- Parametros por defecto.
+- Variables temporales.
+- console.assert.
 
 ## Pruebas
 
-## Abrir `paginas/tarifas.html` con Live Server:
-
 ### Martes, 3 bicicletas urbanas por una hora: $20.000.
 ![Evidencia 1](../evidencias/evidencia1.png)
+
 ### Miercoles, 1 bicicleta electrica por dia completo: $88.000.
 ![Evidencia 2](../evidencias/evidencia2.png)
-### Cantidad invalida: muestra una advertencia y regresa al menu.
+
+### Viernes, 2 bicicletas electricas por medio dia: $140.000.
 ![Evidencia 3](../evidencias/evidencia3.png)
+
+### Martes, 2 bicicletas de montaña por una hora: $30.000.
+![Evidencia 4](../evidencias/evidencia4.png)
+
+### Urbana por medio dia con parametros por defecto: $30.000.
+![Evidencia 5](../evidencias/evidencia5.png)
+
+### Electrica por una hora con parametros por defecto: $20.000.
+![Evidencia 6](../evidencias/evidencia6.png)
